@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraMath: Exponential Growth & Decay Academy</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --accent: #38bdf8;
+      --bg-glass: rgba(255, 255, 255, 0.85);
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --border-glass: rgba(255, 255, 255, 0.6);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+      --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      overflow-x: hidden;
+      position: relative;
+      background: #e0f2fe;
+    }
+
+    /* Fullscreen Animated Canvas Background */
+    #bg-canvas, #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    #confetti-canvas {
+      z-index: 999;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+    }
+
+    nav {
+      display: flex;
+      gap: 0.25rem;
+      background: rgba(255, 255, 255, 0.6);
+      padding: 0.3rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-glass);
+      overflow-x: auto;
+    }
+
+    .nav-btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .nav-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Economy & Audio Bar */
+    .top-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: white;
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .audio-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-glass);
+      background: white;
+      color: var(--primary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .audio-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .user-avatar-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      background: white;
+      padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-glass);
+    }
+
+    .user-avatar-pill img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* Main Container & Page Views */
+    main {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 3rem;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Layouts */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: 1.5rem;
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .card h2, .card h3 {
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Hero Landing Section */
+    .hero {
+      background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(224,242,254,0.9));
+      border: 1px solid var(--border-glass);
+      border-radius: 2rem;
+      padding: 3.5rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.8rem 1.75rem;
+      border-radius: 9999px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.45);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--text-main);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    /* Virtual Pet Widget */
+    .pet-container {
+      text-align: center;
+      background: linear-gradient(180deg, rgba(240,249,255,0.8), rgba(255,255,255,0.9));
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border-glass);
+    }
+
+    .pet-stage {
+      font-size: 5rem;
+      margin: 1rem 0;
+      animation: bounce 2s infinite ease-in-out;
+      display: inline-block;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .meter-bar {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      overflow: hidden;
+      margin: 0.4rem 0 1rem;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: 9999px;
+      transition: width 0.3s;
+    }
+
+    /* Calculator & Solver Tools */
+    .calc-box {
+      background: white;
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+      font-size: 1rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+
+    .solution-step {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-top: 0.75rem;
+      font-family: monospace;
+      font-size: 0.95rem;
+    }
+
+    /* Interactive Graph Canvas */
+    #graph-canvas {
+      width: 100%;
+      height: 260px;
+      background: #ffffff;
+      border-radius: 1rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Lucky Spin Wheel */
+    .wheel-container {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 1.5rem;
+    }
+
+    #wheel-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+      transition: transform 4s cubic-bezier(0.15, 0.99, 0.15, 0.99);
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 24px solid var(--danger);
+      z-index: 10;
+    }
+
+    /* Practice Quiz Cards */
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.75rem;
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-radius: 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: rgba(2, 132, 199, 0.04);
+    }
+
+    /* Theme Grid */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .theme-card {
+      background: white;
+      border: 2px solid transparent;
+      border-radius: 1rem;
+      padding: 1rem;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+    }
+
+    .theme-card.active {
+      border-color: var(--primary);
+      background: rgba(2, 132, 199, 0.05);
+    }
+
+    .theme-preview {
+      height: 60px;
+      border-radius: 0.5rem;
+      margin-bottom: 0.5rem;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+    }
+
+    .tp-ocean { background: linear-gradient(135deg, #7dd3fc, #0284c7); }
+    .tp-equations { background: linear-gradient(135deg, #0f172a, #1e293b); color: #38bdf8; }
+    .tp-blossom { background: linear-gradient(135deg, #fbcfe8, #f43f5e); }
+    .tp-galaxy { background: linear-gradient(135deg, #1e1b4b, #4c1d95); }
+    .tp-sky { background: linear-gradient(135deg, #e0f2fe, #38bdf8); }
+    .tp-nature { background: linear-gradient(135deg, #dcfce7, #16a34a); }
+    .tp-fairytale { background: linear-gradient(135deg, #f3e8ff, #a855f7); }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    }
+
+    @media (max-width: 768px) {
+      header { flex-direction: column; gap: 0.75rem; }
+      .hero h1 { font-size: 2.2rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fullscreen Animations -->
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Navigation & Economy Header -->
+  <header>
+    <a href="#" class="logo" onclick="switchTab('home')">
+      <div class="logo-icon">⚡</div>
+      <span>AuraMath</span>
+    </a>
+
+    <nav>
+      <button class="nav-btn active" onclick="switchTab('home')">🏠 Home</button>
+      <button class="nav-btn" onclick="switchTab('learn')">📖 Learn & Tools</button>
+      <button class="nav-btn" onclick="switchTab('practice')">⚔️ Practice</button>
+      <button class="nav-btn" onclick="switchTab('pet')">🐾 Pet Companion</button>
+      <button class="nav-btn" onclick="switchTab('rewards')">🎁 Rewards</button>
+      <button class="nav-btn" onclick="switchTab('profile')">👤 Profile</button>
+      <button class="nav-btn" onclick="switchTab('settings')">⚙️ Settings</button>
+    </nav>
+
+    <div class="top-stats">
+      <div class="stat-pill" title="Current Level & XP">
+        <span>⭐ Lv.<span id="user-level">1</span></span>
+      </div>
+      <div class="stat-pill" style="color: #d97706;" title="Coins">
+        <span>🪙 <span id="user-coins">150</span></span>
+      </div>
+      <div class="stat-pill" style="color: var(--purple);" title="Gems">
+        <span>💎 <span id="user-gems">10</span></span>
+      </div>
+      <div class="stat-pill" style="color: var(--danger);" title="Daily Streak">
+        <span>🔥 <span id="user-streak">3</span></span>
+      </div>
+
+      <button class="audio-btn" id="sfx-btn" title="Toggle SFX" onclick="toggleSFX()">🔊</button>
+      <button class="audio-btn" id="music-btn" title="Toggle Ambient Music" onclick="toggleMusic()">🎵</button>
+
+      <div class="user-avatar-pill" onclick="openLoginModal()">
+        <img id="header-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" alt="Avatar">
+        <span id="header-username" style="font-weight: 700; font-size: 0.85rem;">Maryrose</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HOME TAB / LANDING PAGE -->
+    <section id="tab-home" class="tab-content active">
+      <div class="hero">
+        <h1>Master <span>Exponential Growth & Decay</span> Through Play</h1>
+        <p>Step into an interactive game academy. Solve real-world exponential math problems, level up your virtual pet, unlock badges, and explore dynamic visual models.</p>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="switchTab('practice')">🎮 Start Practice Quest</button>
+          <button class="btn btn-secondary" onclick="switchTab('learn')">🧮 Calculator & Visualizer</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>📈 Interactive Manipulatives</h3>
+          <p>Drag time, rate, and initial amount sliders to see growth and decay curves transform in real-time.</p>
+        </div>
+        <div class="card">
+          <h3>🐉 Virtual Pet Evolution</h3>
+          <p>Earn XP and coins from practice quests to feed, play with, and evolve your mathematical pet companion.</p>
+        </div>
+        <div class="card">
+          <h3>🤖 Guided AI Math Tutor</h3>
+          <p>Get instant step-by-step breakdowns for compound interest, population growth, and radioactive decay.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LEARN & TOOLS TAB -->
+    <section id="tab-learn" class="tab-content">
+      <div class="grid">
+        <!-- Interactive Graph Visualizer -->
+        <div class="card">
+          <h3>📊 Interactive Exponential Model</h3>
+          <canvas id="graph-canvas"></canvas>
+
+          <div style="margin-top: 1rem;">
+            <div class="form-group">
+              <label>Model Mode: <strong id="model-mode-label">Growth</strong></label>
+              <select id="viz-mode" class="form-control" onchange="updateVisualizer()">
+                <option value="growth">Exponential Growth y = a(1 + r)^t</option>
+                <option value="decay">Exponential Decay y = a(1 - r)^t</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Initial Amount (a): <span id="val-a">1000</span></label>
+              <input type="range" id="slider-a" min="100" max="5000" step="100" value="1000" class="form-control" oninput="updateVisualizer()">
+            </div>
+            <div class="form-group">
+              <label>Rate (r): <span id="val-r">10%</span></label>
+              <input type="range" id="slider-r" min="1" max="50" step="1" value="10" class="form-control" oninput="updateVisualizer()">
+            </div>
+            <div class="form-group">
+              <label>Time (t): <span id="val-t">5 periods</span></label>
+              <input type="range" id="slider-t" min="1" max="30" step="1" value="5" class="form-control" oninput="updateVisualizer()">
+            </div>
+          </div>
+        </div>
+
+        <!-- Automatic Growth & Decay Calculator -->
+        <div class="card">
+          <h3>🧮 Growth & Decay Calculator</h3>
+          <div class="calc-box">
+            <div class="form-group">
+              <label>Problem Type</label>
+              <select id="calc-type" class="form-control">
+                <option value="growth">Growth (+r)</option>
+                <option value="decay">Decay (-r)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Initial Amount (a)</label>
+              <input type="number" id="calc-a" class="form-control" value="500">
+            </div>
+            <div class="form-group">
+              <label>Rate % (r)</label>
+              <input type="number" id="calc-r" class="form-control" value="5">
+            </div>
+            <div class="form-group">
+              <label>Time Periods (t)</label>
+              <input type="number" id="calc-t" class="form-control" value="4">
+            </div>
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="calculateProblem()">Calculate Step-by-Step</button>
+
+            <div id="calc-output" class="solution-step" style="display: none;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PRACTICE TAB -->
+    <section id="tab-practice" class="tab-content">
+      <div class="card" style="max-width: 720px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <span class="tag" id="quest-diff-tag" style="background: rgba(2, 132, 199, 0.1); color: var(--primary); padding: 0.3rem 0.8rem; border-radius: 9999px; font-weight: 700;">Level: Easy</span>
+          <span style="font-weight: 700; color: var(--text-muted);">Combo: 🔥 <span id="quest-combo">0</span>x</span>
+        </div>
+
+        <h3 id="quest-question">Loading Question...</h3>
+        <p id="quest-scenario" style="color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.5;"></p>
+
+        <div id="quest-options"></div>
+
+        <div id="quest-feedback" style="margin-top: 1rem; display: none;" class="solution-step"></div>
+
+        <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button class="btn btn-secondary" onclick="nextQuestion()">Skip</button>
+          <button class="btn btn-primary" id="btn-next-q" style="display: none;" onclick="nextQuestion()">Next Question ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VIRTUAL PET TAB -->
+    <section id="tab-pet" class="tab-content">
+      <div class="card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+        <div class="pet-container">
+          <h2 id="pet-name-display">Aura the Dragon</h2>
+          <p style="color: var(--text-muted);" id="pet-stage-name">Stage 1: Hatchling</p>
+          <div class="pet-stage" id="pet-avatar">🐣</div>
+
+          <div style="text-align: left; margin: 1rem 0;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700;">
+              <span>Hunger</span>
+              <span id="pet-hunger-text">80%</span>
+            </div>
+            <div class="meter-bar"><div class="meter-fill" id="pet-hunger-bar" style="width: 80%;"></div></div>
+
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700;">
+              <span>Happiness</span>
+              <span id="pet-happy-text">90%</span>
+            </div>
+            <div class="meter-bar"><div class="meter-fill" id="pet-happy-bar" style="width: 90%; background: linear-gradient(90deg, #f59e0b, #10b981);"></div></div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-secondary" onclick="feedPet()">🥩 Feed (-10 Coins)</button>
+            <button class="btn btn-secondary" onclick="playPet()">🎾 Play (+Happiness)</button>
+            <button class="btn btn-primary" onclick="evolvePet()">✨ Evolve Pet</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. REWARDS & LUCKY SPIN TAB -->
+    <section id="tab-rewards" class="tab-content">
+      <div class="grid">
+        <div class="card" style="text-align: center;">
+          <h3>🎡 Lucky Wheel Spin</h3>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Spin daily to win bonus Coins, Gems, and XP!</p>
+          
+          <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheel-canvas" width="240" height="240"></canvas>
+          </div>
+
+          <button class="btn btn-primary" id="spin-btn" onclick="spinWheel()">Spin Wheel (50 Coins)</button>
+        </div>
+
+        <div class="card">
+          <h3>🏆 Achievements & Badges</h3>
+          <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem; background: white; padding: 0.75rem; border-radius: 1rem; border: 1px solid #e2e8f0;">
+              <span style="font-size: 2rem;">🌱</span>
+              <div>
+                <strong>First Steps</strong>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Solve your first Exponential Growth problem.</p>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem; background: white; padding: 0.75rem; border-radius: 1rem; border: 1px solid #e2e8f0;">
+              <span style="font-size: 2rem;">🔥</span>
+              <div>
+                <strong>On Fire!</strong>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Maintain a 3-day learning streak.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PROFILE TAB -->
+    <section id="tab-profile" class="tab-content">
+      <div class="card">
+        <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;">
+          <img id="profile-page-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary);">
+          <div>
+            <h2 id="profile-page-username">Maryrose</h2>
+            <p style="color: var(--text-muted);" id="profile-page-details">Female • Filipino</p>
+          </div>
+        </div>
+
+        <form onsubmit="saveProfile(event)">
+          <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="prof-input-username" class="form-control" value="Maryrose">
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select id="prof-input-gender" class="form-control">
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Non-Binary">Non-Binary</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Nationality</label>
+            <input type="text" id="prof-input-nat" class="form-control" value="Filipino">
+          </div>
+          
+          <!-- Custom Photo File Upload -->
+          <div class="form-group">
+            <label>Upload Own Photo Device File</label>
+            <input type="file" id="prof-input-file" accept="image/*" class="form-control" onchange="handleFileUpload(event)">
+          </div>
+
+          <div class="form-group">
+            <label>Or Enter Custom Photo URL</label>
+            <input type="url" id="prof-input-avatar" class="form-control" value="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200">
+          </div>
+          <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 7. SETTINGS TAB -->
+    <section id="tab-settings" class="tab-content">
+      <div class="card">
+        <h3>🎨 Background Theme Selector</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem;">Customize your animated background world.</p>
+
+        <div class="theme-grid">
+          <div class="theme-card active" id="tc-ocean" onclick="setTheme('ocean', this)">
+            <div class="theme-preview tp-ocean">🌊</div>
+            <strong>Ocean Wave</strong>
+          </div>
+          <div class="theme-card" id="tc-equations" onclick="setTheme('equations', this)">
+            <div class="theme-preview tp-equations">∫x</div>
+            <strong>Floating Equations</strong>
+          </div>
+          <div class="theme-card" id="tc-blossom" onclick="setTheme('blossom', this)">
+            <div class="theme-preview tp-blossom">🌸</div>
+            <strong>Cherry Blossom</strong>
+          </div>
+          <div class="theme-card" id="tc-galaxy" onclick="setTheme('galaxy', this)">
+            <div class="theme-preview tp-galaxy">✨</div>
+            <strong>Galaxy Stars</strong>
+          </div>
+          <div class="theme-card" id="tc-sky" onclick="setTheme('sky', this)">
+            <div class="theme-preview tp-sky">☁️</div>
+            <strong>Blue Sky</strong>
+          </div>
+          <div class="theme-card" id="tc-nature" onclick="setTheme('nature', this)">
+            <div class="theme-preview tp-nature">🍃</div>
+            <strong>Nature Drift</strong>
+          </div>
+          <div class="theme-card" id="tc-fairytale" onclick="setTheme('fairytale', this)">
+            <div class="theme-preview tp-fairytale">🦄</div>
+            <strong>Fairytale</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Login Modal -->
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal">
+      <h2>Profile Login</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1.25rem;">Personalize your learning space.</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="modal-username" class="form-control" required value="Maryrose">
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="modal-gender" class="form-control">
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Non-Binary">Non-Binary</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nationality</label>
+          <input type="text" id="modal-nationality" class="form-control" required value="Filipino">
+        </div>
+        <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="closeLoginModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* ================= GAME STATE & LOCAL STORAGE ================= */
+    let gameState = {
+      level: 1,
+      xp: 0,
+      coins: 150,
+      gems: 10,
+      streak: 3,
+      theme: 'ocean',
+      pet: { name: 'Aura the Dragon', stage: 1, hunger: 80, happiness: 90 },
+      user: {
+        username: 'Maryrose',
+        gender: 'Female',
+        nationality: 'Filipino',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'
+      }
+    };
+
+    function saveState() {
+      localStorage.setItem('auramath_state', JSON.stringify(gameState));
+      updateUI();
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem('auramath_state');
+      if (saved) {
+        gameState = JSON.parse(saved);
+      }
+      updateUI();
+      if (gameState.theme) {
+        setTheme(gameState.theme, document.getElementById(`tc-${gameState.theme}`));
+      }
+    }
+
+    function updateUI() {
+      document.getElementById('user-level').innerText = gameState.level;
+      document.getElementById('user-coins').innerText = gameState.coins;
+      document.getElementById('user-gems').innerText = gameState.gems;
+      document.getElementById('user-streak').innerText = gameState.streak;
+
+      document.getElementById('header-username').innerText = gameState.user.username;
+      document.getElementById('header-avatar').src = gameState.user.avatar;
+      document.getElementById('profile-page-username').innerText = gameState.user.username;
+      document.getElementById('profile-page-details').innerText = `${gameState.user.gender} • ${gameState.user.nationality}`;
+      document.getElementById('profile-page-avatar').src = gameState.user.avatar;
+
+      document.getElementById('pet-name-display').innerText = gameState.pet.name;
+      document.getElementById('pet-hunger-bar').style.width = gameState.pet.hunger + '%';
+      document.getElementById('pet-hunger-text').innerText = gameState.pet.hunger + '%';
+      document.getElementById('pet-happy-bar').style.width = gameState.pet.happiness + '%';
+      document.getElementById('pet-happy-text').innerText = gameState.pet.happiness + '%';
+
+      const petAvatars = ['🐣', '🐉', '🔥🐉'];
+      document.getElementById('pet-avatar').innerText = petAvatars[gameState.pet.stage - 1] || '🐉';
+      document.getElementById('pet-stage-name').innerText = `Stage ${gameState.pet.stage}: ${gameState.pet.stage === 1 ? 'Hatchling' : gameState.pet.stage === 2 ? 'Drake' : 'Elder Dragon'}`;
+    }
+
+    /* ================= AUDIO ENGINE ================= */
+    let audioCtx = null;
+    let sfxEnabled = true;
+    let musicEnabled = false;
+    let musicGain = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playSFX(type = 'click') {
+      if (!sfxEnabled) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'click') {
+        osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.08);
+      } else if (type === 'correct') {
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.2);
+      }
+    }
+
+    function toggleSFX() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('sfx-btn');
+      btn.classList.toggle('active', sfxEnabled);
+      btn.innerText = sfxEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleMusic() {
+      initAudio();
+      musicEnabled = !musicEnabled;
+      const btn = document.getElementById('music-btn');
+      btn.classList.toggle('active', musicEnabled);
+
+      if (musicEnabled) {
+        musicGain = audioCtx.createGain();
+        musicGain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+        musicGain.connect(audioCtx.destination);
+
+        const notes = [261.63, 329.63, 392.00, 523.25];
+        let noteIdx = 0;
+
+        function playPad() {
+          if (!musicEnabled) return;
+          const osc = audioCtx.createOscillator();
+          const padGain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(notes[noteIdx], audioCtx.currentTime);
+
+          padGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          padGain.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 1.5);
+          padGain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 3.5);
+
+          osc.connect(padGain);
+          padGain.connect(musicGain);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 3.6);
+
+          noteIdx = (noteIdx + 1) % notes.length;
+          setTimeout(playPad, 2500);
+        }
+        playPad();
+      }
+    }
+
+    /* ================= NAVIGATION ================= */
+    function switchTab(tabId) {
+      playSFX('click');
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      event.target.classList.add('active');
+
+      if (tabId === 'learn') updateVisualizer();
+    }
+
+    /* ================= GRAPH VISUALIZER ================= */
+    function updateVisualizer() {
+      const mode = document.getElementById('viz-mode').value;
+      const a = parseFloat(document.getElementById('slider-a').value);
+      const r = parseFloat(document.getElementById('slider-r').value) / 100;
+      const t = parseFloat(document.getElementById('slider-t').value);
+
+      document.getElementById('val-a').innerText = a;
+      document.getElementById('val-r').innerText = (r * 100) + '%';
+      document.getElementById('val-t').innerText = t + ' periods';
+      document.getElementById('model-mode-label').innerText = mode === 'growth' ? 'Growth (+r)' : 'Decay (-r)';
+
+      const graph = document.getElementById('graph-canvas');
+      const gctx = graph.getContext('2d');
+      graph.width = graph.clientWidth;
+      graph.height = 260;
+
+      gctx.clearRect(0, 0, graph.width, graph.height);
+
+      // Draw Grid Lines
+      gctx.strokeStyle = '#f1f5f9';
+      gctx.lineWidth = 1;
+      for (let x = 0; x < graph.width; x += 40) {
+        gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, graph.height); gctx.stroke();
+      }
+      for (let y = 0; y < graph.height; y += 40) {
+        gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(graph.width, y); gctx.stroke();
+      }
+
+      // Draw Trajectory Curve
+      gctx.strokeStyle = mode === 'growth' ? '#0284c7' : '#ef4444';
+      gctx.lineWidth = 3;
+      gctx.beginPath();
+
+      const points = 30;
+      for (let i = 0; i <= points; i++) {
+        const timeVal = (i / points) * t;
+        const yVal = mode === 'growth' ? a * Math.pow(1 + r, timeVal) : a * Math.pow(1 - r, timeVal);
+
+        const canvasX = (i / points) * (graph.width - 60) + 40;
+        const maxVal = mode === 'growth' ? a * Math.pow(1 + r, t) : a;
+        const canvasY = graph.height - 30 - (yVal / (maxVal * 1.1)) * (graph.height - 60);
+
+        if (i === 0) gctx.moveTo(canvasX, canvasY);
+        else gctx.lineTo(canvasX, canvasY);
+      }
+      gctx.stroke();
+    }
+
+    /* ================= CALCULATOR ================= */
+    function calculateProblem() {
+      playSFX('click');
+      const type = document.getElementById('calc-type').value;
+      const a = parseFloat(document.getElementById('calc-a').value);
+      const r = parseFloat(document.getElementById('calc-r').value) / 100;
+      const t = parseFloat(document.getElementById('calc-t').value);
+
+      const factor = type === 'growth' ? (1 + r) : (1 - r);
+      const finalAmt = a * Math.pow(factor, t);
+
+      const out = document.getElementById('calc-output');
+      out.style.display = 'block';
+      out.innerHTML = `
+        <strong>Formula:</strong> y = a(1 ${type === 'growth' ? '+' : '-'} r)^t<br>
+        <strong>Substitution:</strong> y = ${a}(1 ${type === 'growth' ? '+' : '-'} ${r})^${t}<br>
+        <strong>Base Factor:</strong> y = ${a}(${factor.toFixed(4)})^${t}<br>
+        <strong>Final Amount (y):</strong> <span style="color: var(--primary); font-size: 1.1rem; font-weight:bold;">${finalAmt.toFixed(2)}</span>
+      `;
+    }
+
+    /* ================= PRACTICE QUESTS ================= */
+    const questions = [
+      {
+        q: "Population Growth",
+        desc: "A city has an initial population of 5,000 that grows at 6% annually. What is the population after 3 years?",
+        options: ["5,955", "5,300", "6,100", "5,800"],
+        correct: 0,
+        explain: "y = 5000(1 + 0.06)^3 = 5000(1.191016) ≈ 5,955"
+      },
+      {
+        q: "Car Depreciation",
+        desc: "A vehicle costs $20,000 and depreciates by 10% each year. What is its value after 2 years?",
+        options: ["$18,000", "$16,200", "$15,500", "$14,000"],
+        correct: 1,
+        explain: "y = 20000(1 - 0.10)^2 = 20000(0.81) = $16,200"
+      }
+    ];
+
+    let currentQ = 0;
+    let combo = 0;
+
+    function loadQuestion() {
+      const q = questions[currentQ];
+      document.getElementById('quest-question').innerText = q.q;
+      document.getElementById('quest-scenario').innerText = q.desc;
+      document.getElementById('quest-feedback').style.display = 'none';
+      document.getElementById('btn-next-q').style.display = 'none';
+
+      const optContainer = document.getElementById('quest-options');
+      optContainer.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => answerQuestion(idx);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function answerQuestion(idx) {
+      playSFX('click');
+      const q = questions[currentQ];
+      const feedback = document.getElementById('quest-feedback');
+      feedback.style.display = 'block';
+
+      if (idx === q.correct) {
+        playSFX('correct');
+        combo++;
+        gameState.coins += 20 * combo;
+        gameState.xp += 30;
+        feedback.className = 'solution-step';
+        feedback.innerHTML = `<strong>✨ Correct!</strong><br>${q.explain}`;
+        triggerConfetti();
+      } else {
+        combo = 0;
+        feedback.className = 'solution-step';
+        feedback.style.borderLeftColor = 'var(--danger)';
+        feedback.innerHTML = `<strong>❌ Incorrect.</strong><br>${q.explain}`;
+      }
+
+      document.getElementById('quest-combo').innerText = combo;
+      document.getElementById('btn-next-q').style.display = 'inline-flex';
+      saveState();
+    }
+
+    function nextQuestion() {
+      currentQ = (currentQ + 1) % questions.length;
+      loadQuestion();
+    }
+
+    /* ================= VIRTUAL PET SYSTEM ================= */
+    function feedPet() {
+      if (gameState.coins >= 10) {
+        playSFX('click');
+        gameState.coins -= 10;
+        gameState.pet.hunger = Math.min(100, gameState.pet.hunger + 20);
+        saveState();
+      } else {
+        alert('Not enough coins!');
+      }
+    }
+
+    function playPet() {
+      playSFX('click');
+      gameState.pet.happiness = Math.min(100, gameState.pet.happiness + 15);
+      saveState();
+    }
+
+    function evolvePet() {
+      if (gameState.pet.stage < 3 && gameState.coins >= 100) {
+        playSFX('correct');
+        gameState.coins -= 100;
+        gameState.pet.stage++;
+        triggerConfetti();
+        saveState();
+      } else if (gameState.pet.stage >= 3) {
+        alert('Your pet is already at its max evolution!');
+      } else {
+        alert('You need 100 coins to evolve your pet!');
+      }
+    }
+
+    /* ================= LUCKY WHEEL ================= */
+    function spinWheel() {
+      if (gameState.coins < 50) {
+        alert('Need 50 coins to spin!');
+        return;
+      }
+      playSFX('click');
+      gameState.coins -= 50;
+
+      const wheel = document.getElementById('wheel-canvas');
+      const randomDeg = Math.floor(3600 + Math.random() * 360);
+      wheel.style.transform = `rotate(${randomDeg}deg)`;
+
+      setTimeout(() => {
+        playSFX('correct');
+        gameState.gems += 5;
+        triggerConfetti();
+        saveState();
+        alert('🎉 You won 5 Gems!');
+      }, 4000);
+    }
+
+    function drawWheel() {
+      const w = document.getElementById('wheel-canvas');
+      const wctx = w.getContext('2d');
+      const slices = ['🪙 50', '💎 5', '⭐ 100XP', '🪙 100', '💎 10', '🔥 Streak'];
+      const colors = ['#38bdf8', '#0284c7', '#a855f7', '#f59e0b', '#10b981', '#ef4444'];
+
+      for (let i = 0; i < 6; i++) {
+        wctx.beginPath();
+        wctx.fillStyle = colors[i];
+        wctx.moveTo(120, 120);
+        wctx.arc(120, 120, 120, (i * Math.PI) / 3, ((i + 1) * Math.PI) / 3);
+        wctx.fill();
+
+        wctx.save();
+        wctx.translate(120, 120);
+        wctx.rotate((i * Math.PI) / 3 + Math.PI / 6);
+        wctx.fillStyle = 'white';
+        wctx.font = 'bold 12px sans-serif';
+        wctx.fillText(slices[i], 45, 5);
+        wctx.restore();
+      }
+    }
+
+    /* ================= CONFETTI ANIMATION ================= */
+    function triggerConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      const cctx = c.getContext('2d');
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+
+      const confettis = Array.from({ length: 60 }).map(() => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height - c.height,
+        color: ['#0284c7', '#38bdf8', '#10b981', '#f59e0b', '#a855f7'][Math.floor(Math.random() * 5)],
+        size: Math.random() * 8 + 4,
+        speed: Math.random() * 4 + 2
+      }));
+
+      let frames = 0;
+      function animateConfetti() {
+        cctx.clearRect(0, 0, c.width, c.height);
+        confettis.forEach(p => {
+          cctx.fillStyle = p.color;
+          cctx.fillRect(p.x, p.y, p.size, p.size);
+          p.y += p.speed;
+        });
+        frames++;
+        if (frames < 120) requestAnimationFrame(animateConfetti);
+        else cctx.clearRect(0, 0, c.width, c.height);
+      }
+      animateConfetti();
+    }
+
+    /* ================= PROFILE & FILE UPLOADER ================= */
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const imgUrl = e.target.result;
+          document.getElementById('prof-input-avatar').value = imgUrl;
+          gameState.user.avatar = imgUrl;
+          saveState();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('login-modal').classList.add('open');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.remove('open');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      gameState.user.username = document.getElementById('modal-username').value;
+      gameState.user.gender = document.getElementById('modal-gender').value;
+      gameState.user.nationality = document.getElementById('modal-nationality').value;
+      saveState();
+      closeLoginModal();
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      gameState.user.username = document.getElementById('prof-input-username').value;
+      gameState.user.gender = document.getElementById('prof-input-gender').value;
+      gameState.user.nationality = document.getElementById('prof-input-nat').value;
+      gameState.user.avatar = document.getElementById('prof-input-avatar').value;
+      saveState();
+      alert('Profile details saved!');
+    }
+
+    /* ================= FULLY FUNCTIONAL BACKGROUND ENGINE ================= */
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let currentTheme = 'ocean';
+    let bgParticles = [];
+    let waveOffset = 0;
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      initBgParticles();
+    }
+    window.addEventListener('resize', resizeBg);
+
+    function setTheme(name, el) {
+      playSFX('click');
+      currentTheme = name;
+      gameState.theme = name;
+      document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      initBgParticles();
+      saveState();
+    }
+
+    function initBgParticles() {
+      bgParticles = [];
+      const count = Math.floor(window.innerWidth / 25);
+
+      for (let i = 0; i < count; i++) {
+        bgParticles.push({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          radius: Math.random() * 5 + 2,
+          speedY: Math.random() * 1 + 0.3,
+          speedX: (Math.random() - 0.5) * 0.8,
+          text: ['E=mc²', 'y=a(1+r)^t', 'π', '∫x', 'y=a(1-r)^t'][Math.floor(Math.random() * 5)],
+          symbol: ['🌸', '🌺', '✨', '⭐', '☁️', '🍃', '🦄'][Math.floor(Math.random() * 7)]
+        });
+      }
+    }
+
+    function renderBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      waveOffset += 0.02;
+
+      if (currentTheme === 'ocean') {
+        let grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+        grad.addColorStop(0, '#e0f2fe');
+        grad.addColorStop(1, '#0284c7');
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+        // Animated ocean waves
+        bgCtx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, bgCanvas.height);
+        for (let x = 0; x <= bgCanvas.width; x += 20) {
+          bgCtx.lineTo(x, bgCanvas.height - 80 + Math.sin(x * 0.01 + waveOffset) * 20);
+        }
+        bgCtx.lineTo(bgCanvas.width, bgCanvas.height);
+        bgCtx.fill();
+
+        bgCtx.fillStyle = 'rgba(255,255,255,0.4)';
+        bgParticles.forEach(p => {
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          bgCtx.fill();
+          p.y -= p.speedY;
+          if (p.y < -10) p.y = bgCanvas.height + 10;
+        });
+      } 
+      else if (currentTheme === 'equations') {
+        bgCtx.fillStyle = '#0f172a';
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+        bgCtx.fillStyle = '#38bdf8';
+        bgParticles.forEach(p => {
+          bgCtx.font = '14px monospace';
+          bgCtx.fillText(p.text, p.x, p.y);
+          p.y -= p.speedY;
+          if (p.y < -10) p.y = bgCanvas.height + 10;
+        });
+      } 
+      else if (currentTheme === 'blossom') {
+        let grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+        grad.addColorStop(0, '#ffe4e6');
+        grad.addColorStop(1, '#f43f5e');
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+        bgParticles.forEach(p => {
+          bgCtx.font = '18px sans-serif';
+          bgCtx.fillText('🌸', p.x, p.y);
+          p.y += p.speedY;
+          p.x += Math.sin(waveOffset + p.y * 0.01);
+          if (p.y > bgCanvas.height + 10) p.y = -20;
+        });
+      }
+      else if (currentTheme === 'galaxy') {
+        bgCtx.fillStyle = '#1e1b4b';
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+        bgParticles.forEach(p => {
+          bgCtx.fillStyle = 'rgba(255, 255, 255, ' + (0.3 + Math.sin(waveOffset * 2 + p.x) * 0.3) + ')';
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.radius * 0.8, 0, Math.PI * 2);
+          bgCtx.fill();
+        });
+      }
+      else if (currentTheme === 'sky') {
+        let grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+        grad.addColorStop(0, '#bae6fd');
+        grad.addColorStop(1, '#e0f2fe');
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+        bgParticles.forEach(p => {
+          bgCtx.font = '24px sans-serif';
+          bgCtx.fillText('☁️', p.x, p.y);
+          p.x += p.speedX * 0.5;
+          if (p.x > bgCanvas.width + 30) p.x = -30;
+        });
+      }
+      else if (currentTheme === 'nature') {
+        let grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+        grad.addColorStop(0, '#dcfce7');
+        grad.addColorStop(1, '#15803d');
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+        bgParticles.forEach(p => {
+          bgCtx.font = '18px sans-serif';
+          bgCtx.fillText('🍃', p.x, p.y);
+          p.y += p.speedY;
+          p.x += Math.cos(waveOffset + p.y * 0.02) * 0.8;
+          if (p.y > bgCanvas.height + 10) p.y = -20;
+        });
+      }
+      else if (currentTheme === 'fairytale') {
+        let grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+        grad.addColorStop(0, '#f3e8ff');
+        grad.addColorStop(1, '#7e22ce');
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+        bgParticles.forEach(p => {
+          bgCtx.font = '18px sans-serif';
+          bgCtx.fillText(p.symbol, p.x, p.y);
+          p.y -= p.speedY * 0.7;
+          if (p.y < -10) p.y = bgCanvas.height + 10;
+        });
+      }
+
+      requestAnimationFrame(renderBg);
+    }
+
+    /* Initialize Everything */
+    loadState();
+    loadQuestion();
+    drawWheel();
+    resizeBg();
+    renderBg();
+  </script>
+</body>
+</html>
